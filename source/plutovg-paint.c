@@ -385,6 +385,8 @@ int plutovg_color_parse(plutovg_color_t* color, const char* data, int length)
 static void* plutovg_paint_create(plutovg_paint_type_t type, size_t size)
 {
     plutovg_paint_t* paint = malloc(size);
+    if(paint == NULL)
+        return NULL;
     plutovg_init_reference(paint);
     paint->type = type;
     return paint;
@@ -398,6 +400,8 @@ plutovg_paint_t* plutovg_paint_create_rgb(float r, float g, float b)
 plutovg_paint_t* plutovg_paint_create_rgba(float r, float g, float b, float a)
 {
     plutovg_solid_paint_t* solid = plutovg_paint_create(PLUTOVG_PAINT_TYPE_COLOR, sizeof(plutovg_solid_paint_t));
+    if(solid == NULL)
+        return NULL;
     solid->color.r = plutovg_clamp(r, 0.f, 1.f);
     solid->color.g = plutovg_clamp(g, 0.f, 1.f);
     solid->color.b = plutovg_clamp(b, 0.f, 1.f);
@@ -413,6 +417,8 @@ plutovg_paint_t* plutovg_paint_create_color(const plutovg_color_t* color)
 static plutovg_gradient_paint_t* plutovg_gradient_create(plutovg_gradient_type_t type, plutovg_spread_method_t spread, const plutovg_gradient_stop_t* stops, int nstops, const plutovg_matrix_t* matrix)
 {
     plutovg_gradient_paint_t* gradient = plutovg_paint_create(PLUTOVG_PAINT_TYPE_GRADIENT, sizeof(plutovg_gradient_paint_t) + nstops * sizeof(plutovg_gradient_stop_t));
+    if(gradient == NULL)
+        return NULL;
     gradient->type = type;
     gradient->spread = spread;
     gradient->matrix = matrix ? *matrix : PLUTOVG_IDENTITY_MATRIX;
@@ -436,6 +442,8 @@ static plutovg_gradient_paint_t* plutovg_gradient_create(plutovg_gradient_type_t
 plutovg_paint_t* plutovg_paint_create_linear_gradient(float x1, float y1, float x2, float y2, plutovg_spread_method_t spread, const plutovg_gradient_stop_t* stops, int nstops, const plutovg_matrix_t* matrix)
 {
     plutovg_gradient_paint_t* gradient = plutovg_gradient_create(PLUTOVG_GRADIENT_TYPE_LINEAR, spread, stops, nstops, matrix);
+    if(gradient == NULL)
+        return NULL;
     gradient->values[0] = x1;
     gradient->values[1] = y1;
     gradient->values[2] = x2;
@@ -446,6 +454,8 @@ plutovg_paint_t* plutovg_paint_create_linear_gradient(float x1, float y1, float 
 plutovg_paint_t* plutovg_paint_create_radial_gradient(float cx, float cy, float cr, float fx, float fy, float fr, plutovg_spread_method_t spread, const plutovg_gradient_stop_t* stops, int nstops, const plutovg_matrix_t* matrix)
 {
     plutovg_gradient_paint_t* gradient = plutovg_gradient_create(PLUTOVG_GRADIENT_TYPE_RADIAL, spread, stops, nstops, matrix);
+    if(gradient == NULL)
+        return NULL;
     gradient->values[0] = cx;
     gradient->values[1] = cy;
     gradient->values[2] = cr;
@@ -458,6 +468,8 @@ plutovg_paint_t* plutovg_paint_create_radial_gradient(float cx, float cy, float 
 plutovg_paint_t* plutovg_paint_create_texture(plutovg_surface_t* surface, plutovg_texture_type_t type, float opacity, const plutovg_matrix_t* matrix)
 {
     plutovg_texture_paint_t* texture = plutovg_paint_create(PLUTOVG_PAINT_TYPE_TEXTURE, sizeof(plutovg_texture_paint_t));
+    if(texture == NULL)
+        return NULL;
     texture->type = type;
     texture->opacity = plutovg_clamp(opacity, 0.f, 1.f);
     texture->matrix = matrix ? *matrix : PLUTOVG_IDENTITY_MATRIX;

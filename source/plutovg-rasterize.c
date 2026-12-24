@@ -292,6 +292,8 @@ static PVG_FT_Outline* ft_outline_convert_dash(const plutovg_path_t* path, const
     if(stroke_dash->array.size == 0)
         return ft_outline_convert(path, matrix, NULL);
     plutovg_path_t* dashed = plutovg_path_clone_dashed(path, stroke_dash->offset, stroke_dash->array.data, stroke_dash->array.size);
+    if(dashed == NULL)
+        return NULL;
     PVG_FT_Outline* outline = ft_outline_convert(dashed, matrix, NULL);
     plutovg_path_destroy(dashed);
     return outline;
