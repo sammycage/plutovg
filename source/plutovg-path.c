@@ -578,6 +578,20 @@ static void dash_traverse_func(void* closure, plutovg_path_command_t command, co
     dasher->current_point = p1;
 }
 
+/*
+ * Every dash becomes a sub-path before anything is clipped, so tiny dashes on a
+ * long path take unbounded time and memory. Below about length / 2^24 a dash no
+ * longer advances the float position in dash_traverse_func(), which then never
+ * ends. Paths that need more segments than this are stroked as a solid line.
+ */
+#define PLUTOVG_MAX_DASH_SEGMENTS (1 << 18)
+
+static bool dash_count_is_bounded(const plutovg_path_t* path, float dash_sum, int ndashes)
+{
+    double segments = (double)plutovg_path_length(path) / dash_sum * ndashes;
+    return segments <= PLUTOVG_MAX_DASH_SEGMENTS; /* false for NaN */
+}
+
 void plutovg_path_traverse_dashed(const plutovg_path_t* path, float offset, const float* dashes, int ndashes, plutovg_path_traverse_func_t traverse_func, void* closure)
 {
     float dash_sum = 0.f;
@@ -585,7 +599,7 @@ void plutovg_path_traverse_dashed(const plutovg_path_t* path, float offset, cons
         dash_sum += dashes[i];
     if(ndashes % 2 == 1)
         dash_sum *= 2.f;
-    if(dash_sum <= 0.f) {
+    if(!(dash_sum > 0.f) || !dash_count_is_bounded(path, dash_sum, ndashes % 2 == 1 ? ndashes * 2 : ndashes)) {
         plutovg_path_traverse(path, traverse_func, closure);
         return;
     }
