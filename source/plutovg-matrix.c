@@ -76,17 +76,17 @@ void plutovg_matrix_multiply(plutovg_matrix_t* matrix, const plutovg_matrix_t* l
 
 bool plutovg_matrix_invert(const plutovg_matrix_t* matrix, plutovg_matrix_t* inverse)
 {
-    float det = (matrix->a * matrix->d - matrix->b * matrix->c);
-    if(det == 0.f)
+    double det = (double)matrix->a * matrix->d - (double)matrix->b * matrix->c;
+    if(!isfinite(det) || det == 0.0)
         return false;
     if(inverse) {
-        float inv_det = 1.f / det;
-        float a = matrix->a * inv_det;
-        float b = matrix->b * inv_det;
-        float c = matrix->c * inv_det;
-        float d = matrix->d * inv_det;
-        float e = (matrix->c * matrix->f - matrix->d * matrix->e) * inv_det;
-        float f = (matrix->b * matrix->e - matrix->a * matrix->f) * inv_det;
+        double inv_det = 1.0 / det;
+        float a = (float)(matrix->a * inv_det);
+        float b = (float)(matrix->b * inv_det);
+        float c = (float)(matrix->c * inv_det);
+        float d = (float)(matrix->d * inv_det);
+        float e = (float)(((double)matrix->c * matrix->f - (double)matrix->d * matrix->e) * inv_det);
+        float f = (float)(((double)matrix->b * matrix->e - (double)matrix->a * matrix->f) * inv_det);
         plutovg_matrix_init(inverse, d, -b, -c, a, e, f);
     }
 
